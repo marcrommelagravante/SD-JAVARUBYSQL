@@ -48,8 +48,8 @@ PLATFORMS
 DEPENDENCIES
   bcrypt
   erb
-  puma (~> 7.2)
-  rackup (~> 2.3)
+  puma
+  rackup
   sequel
   sinatra
   sinatra-contrib

@@ -1,24 +1,384 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Ruby SQL GUI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>INVENTORY — Ruby SQL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: Arial; margin: 30px; }
-    nav a { margin-right: 10px; }
-    hr { margin: 16px 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f5f0;
+      --gray: #888;
+      --light-gray: #ddd;
+      --border: 1px solid #0a0a0a;
+    }
+
+    html { font-size: 19px; }
+
+    body {
+      background: var(--white);
+      color: var(--black);
+      font-family: 'IBM Plex Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 2px solid var(--black);
+      padding: 0 48px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      height: 56px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--black);
+    }
+
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      background: var(--black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    nav {
+      display: flex;
+      align-items: stretch;
+    }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--black);
+      border-left: 1px solid var(--black);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav a:hover {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    /* ── TICKER ── */
+    .ticker {
+      border-bottom: 1px solid var(--black);
+      padding: 6px 48px;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      color: var(--gray);
+      text-transform: uppercase;
+      display: flex;
+      gap: 40px;
+    }
+
+    /* ── MAIN ── */
+    main {
+      flex: 1;
+      padding: 48px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ── PAGE TITLE ── */
+    .page-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+      line-height: 1;
+    }
+
+    .page-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      color: var(--gray);
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+
+    /* ── FORMS ── */
+    label {
+      display: block;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input:not([type]) {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid var(--black);
+      padding: 10px 0;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--black);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus {
+      border-bottom-color: var(--black);
+      border-bottom-width: 2px;
+    }
+
+    input::placeholder { color: var(--light-gray); }
+
+    .field { margin-bottom: 28px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      border: 1.5px solid var(--black);
+    }
+
+    .btn-primary {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: #333;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--black);
+    }
+
+    .btn-ghost:hover {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--black);
+      border-color: var(--black);
+      padding: 6px 12px;
+      font-size: 0.58rem;
+    }
+
+    .btn-danger:hover {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    /* ── ALERT ── */
+    .alert {
+      border: 1.5px solid var(--black);
+      padding: 12px 16px;
+      font-size: 0.75rem;
+      margin-bottom: 28px;
+      background: var(--black);
+      color: var(--white);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── TABLE ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid var(--black);
+    }
+
+    thead tr {
+      border-bottom: 2px solid var(--black);
+      background: var(--black);
+      color: var(--white);
+    }
+
+    th {
+      text-align: left;
+      padding: 14px 20px;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 16px 20px;
+      font-size: 0.82rem;
+      border-bottom: 1px solid var(--light-gray);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tbody tr {
+      transition: background 0.1s;
+    }
+
+    tbody tr:hover { background: #f0efe9; }
+
+    .td-id {
+      font-size: 0.65rem;
+      color: var(--gray);
+      width: 60px;
+    }
+
+    .td-price { font-weight: 500; }
+
+    .td-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── INLINE FORM (delete) ── */
+    .form-inline { display: inline; }
+
+    /* ── SEARCH BAR ── */
+    .search-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 32px;
+      border-bottom: 1.5px solid var(--black);
+      padding-bottom: 16px;
+    }
+
+    .search-bar .field { margin-bottom: 0; flex: 1; }
+
+    .search-bar input {
+      border-bottom: none;
+      padding: 8px 0;
+    }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .count-tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      color: var(--gray);
+      text-transform: uppercase;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--black);
+      padding: 16px 48px;
+      font-size: 0.58rem;
+      color: var(--gray);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── CARD (forms) ── */
+    .card {
+      border: 1.5px solid var(--black);
+      padding: 40px;
+      max-width: 480px;
+    }
+
+    /* ── LINK ── */
+    a.link {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    a.link:hover { color: var(--black); border-bottom-color: var(--black); }
+
+    .btn-edit {
+      font-size: 0.6rem;
+      padding: 6px 14px;
+      letter-spacing: 0.15em;
+    }
   </style>
 </head>
 <body>
-  <nav>
-    <% if session[:user_id] %>
-      <a href="/products">Products</a>
-      <a href="/logout">Logout</a>
-    <% else %>
-      <a href="/login">Login</a>
-    <% end %>
-  </nav>
-  <hr />
-  <%= yield %>
+
+  <header>
+    <a href="/products" class="logo">
+      <span class="logo-mark">INV</span>
+      Inventory System
+    </a>
+    <nav>
+      <% if session[:user_id] %>
+        <a href="/products">Products</a>
+        <a href="/products/new">+ New</a>
+        <a href="/logout">Logout</a>
+      <% else %>
+        <a href="/login">Login</a>
+      <% end %>
+    </nav>
+  </header>
+
+  <div class="ticker">
+    <span>Ruby · Sinatra · SQL Server</span>
+    <span>MultiLang_Ruby_DB</span>
+    <span><%= Time.now.strftime("%Y-%m-%d %H:%M") %></span>
+  </div>
+
+  <main>
+    <%= yield %>
+  </main>
+
+  <footer>
+    <span>Ruby SQL Inventory</span>
+    <span>127.0.0.1:4567</span>
+  </footer>
+
 </body>
 </html>

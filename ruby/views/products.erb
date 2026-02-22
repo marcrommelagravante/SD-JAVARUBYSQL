@@ -1,37 +1,67 @@
-<h2>Products</h2>
+<div class="page-title">Products</div>
+<div class="page-sub">All inventory records</div>
 
-<form method="get" action="/products" class="box" style="width:800px;">
-  <label>Search by name</label>
-  <input name="q" value="<%= @q %>" placeholder="type product name..." />
-  <button type="submit">Search</button>
-  <a href="/products">Clear</a>
+<form method="get" action="/products" class="search-bar">
+  <div class="field">
+    <label>Search</label>
+    <input type="text" name="q" value="<%= @q %>" placeholder="Filter by product name..." />
+  </div>
+  <button type="submit" class="btn btn-primary">Search</button>
+  <% if @q != "" %>
+    <a href="/products" class="btn btn-ghost">Clear</a>
+  <% end %>
 </form>
 
-<p>
-  <a href="/products/new">+ Add New Product</a>
-</p>
+<div class="toolbar">
+  <span class="count-tag">
+    <% if @q != "" %>
+      <%= @products.length %> result<%= @products.length == 1 ? "" : "s" %> for "<%= @q %>"
+    <% else %>
+      <%= @products.length %> product<%= @products.length == 1 ? "" : "s" %>
+    <% end %>
+  </span>
+  <a href="/products/new" class="btn btn-primary">+ Add Product</a>
+</div>
 
-<table>
-  <tr>
-    <th>ID</th>
-    <th>Name</th>
-    <th>Price</th>
-    <th>Qty</th>
-    <th>Actions</th>
-  </tr>
-  <% @products.each do |p| %>
-    <tr>
-      <td><%= p[:id] %></td>
-      <td><%= p[:name] %></td>
-      <td><%= sprintf("%.2f", p[:price]) %></td>
-      <td><%= p[:qty] %></td>
-      <td>
-        <a href="/products/<%= p[:id] %>/edit">Edit</a>
-        |
-        <form class="inline" method="post" action="/products/<%= p[:id] %>/delete" onsubmit="return confirm('Delete this product?')">
-          <button type="submit">Delete</button>
-        </form>
-      </td>
-    </tr>
-  <% end %>
-</table>
+<% if @products.empty? %>
+  <div style="border: 1.5px dashed #ccc; padding: 60px 40px; text-align:center; color:#888;">
+    <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase;">
+      <% if @q != "" %>
+        No products match your search.
+      <% else %>
+        No products yet. Add your first product above.
+      <% end %>
+    </div>
+  </div>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Qty</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @products.each do |p| %>
+        <tr>
+          <td class="td-id">#<%= p[:id] %></td>
+          <td><%= p[:name] %></td>
+          <td class="td-price">$<%= sprintf("%.2f", p[:price]) %></td>
+          <td><%= p[:qty] %></td>
+          <td>
+            <div class="td-actions">
+              <a href="/products/<%= p[:id] %>/edit" class="btn btn-ghost btn-edit">Edit</a>
+              <form class="form-inline" method="post" action="/products/<%= p[:id] %>/delete"
+                    onsubmit="return confirm('Delete \'<%= p[:name] %>\'? This cannot be undone.')">
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

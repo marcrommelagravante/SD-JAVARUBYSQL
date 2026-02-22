@@ -1,19 +1,28 @@
-<h2>Login</h2>
+<div class="page-title">Sign In</div>
+<div class="page-sub">Enter your credentials to continue</div>
 
 <% if @error %>
-  <p style="color:darkred;"><%= @error %></p>
+  <div class="alert">⚠ <%= @error %></div>
 <% end %>
 
-<form method="post" action="/login" style="max-width:360px;">
-  <label>Username</label><br>
-  <input name="username" style="width:100%; padding:8px; margin:6px 0;" />
+<div class="card">
+  <form method="post" action="/login">
+    <div class="field">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="admin" autocomplete="username" autofocus />
+    </div>
 
-  <label>Password</label><br>
-  <input type="password" name="password" style="width:100%; padding:8px; margin:6px 0;" />
+    <div class="field">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
 
-  <button type="submit" style="padding:8px 12px;">Login</button>
-</form>
+    <div style="display:flex; align-items:center; gap:16px; margin-top:8px;">
+      <button type="submit" class="btn btn-primary">Authenticate →</button>
+    </div>
+  </form>
+</div>
 
-<p style="margin-top:12px;">
-  First time? Create admin: <a href="/setup">/setup</a> (admin / admin123)
+<p style="margin-top:24px; font-size:0.62rem; color:#888; letter-spacing:0.1em;">
+  First time? <a href="/setup" class="link">Run /setup</a> to create admin account.
 </p>
